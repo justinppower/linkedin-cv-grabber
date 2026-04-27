@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LinkedIn CV Grabber (2CanTalks)
 // @namespace    https://2cantalks.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  One-click bulk download of every applicant's CV on a LinkedIn job posting, packaged as a single ZIP with applicants.csv.
 // @author       2CanTalks
 // @match        https://www.linkedin.com/hiring/*
@@ -369,13 +369,22 @@
     zip.file('README.txt', buildReadmeText({ jobId, applicants, slugMap, partial }));
 
     const blob = await zip.generateAsync({ type: 'blob' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+
+    // In Tampermonkey sandbox mode, sandbox-realm URL.createObjectURL produces
+    // a blob: URL the page can't navigate to in Chrome MV3 — link.click() fires
+    // but the download never starts. Resolve the URL via the PAGE realm so it's
+    // tied to the page's settings object and Chrome's download manager will
+    // accept it. Same reason we attach the link to pageWindow.document.
+    const targetURL = pageWindow.URL || URL;
+    const targetDoc = pageWindow.document || document;
+    const link = targetDoc.createElement('a');
+    link.href = targetURL.createObjectURL(blob);
     const date = new Date().toISOString().slice(0, 10);
     link.download = 'LinkedIn_Applicants_' + jobId + '_' + date + (partial ? '_partial' : '') + '.zip';
-    document.body.appendChild(link);
+    link.style.display = 'none';
+    targetDoc.body.appendChild(link);
     link.click();
-    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 3000);
+    setTimeout(() => { targetURL.revokeObjectURL(link.href); link.remove(); }, 3000);
   }
 
   // ============================================================
