@@ -1,0 +1,28 @@
+<!--
+  Synthetic fixture for the LinkedIn applicant detail + resume modal.
+
+  Contains:
+   - A top-right "Resume" link inside the detail pane (visible)
+   - A "Download" button inside the resume modal
+   - A "Dismiss" close button
+   - A second hidden "Resume" anchor (display:none) — visibleByText must skip it
+-->
+<!DOCTYPE html>
+<html>
+<head><title>Applicant detail</title></head>
+<body>
+  <section class="detail-pane">
+    <h1>Lebohang Morenammele</h1>
+    <a href="#" data-test="resume-link">Resume</a>
+  </section>
+
+  <div class="modal" role="dialog" aria-label="Resume preview">
+    <h2>Resume preview</h2>
+    <iframe src="about:blank"></iframe>
+    <button data-test="download-btn">Download</button>
+    <button aria-label="Dismiss">×</button>
+  </div>
+
+  <a href="#" style="display:none" data-test="hidden-resume">Resume</a>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "linkedin-cv-grabber",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tampermonkey userscript: one-click bulk download of LinkedIn job applicants' CVs, packaged as a ZIP.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prebuild": "npm test"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0",
+    "vitest": "^1.6.0"
+  }
+}

@@ -1,0 +1,39 @@
+<!--
+  Synthetic fixture for the LinkedIn applicants list.
+
+  What's intentionally in here:
+   - 3 valid applicant cards (anchor with applicationId AND <img> child)
+   - 1 page-level "Qualifications" anchor (no applicationId) — must be ignored
+   - 1 decoy anchor with applicationId but NO <img> — must be ignored
+   - One applicant text contains the · separator, one doesn't, one only has a name
+-->
+<!DOCTYPE html>
+<html>
+<head><title>Applicants</title></head>
+<body>
+  <a href="/jobs/4401661005/qualifications">Qualifications</a>
+
+  <ul id="applicants">
+    <li>
+      <a href="/hiring/jobs/4401661005/applicants?applicationId=111111&amp;rating=GOOD_FIT">
+        <img src="https://media.licdn.com/avatar1.png" alt="">
+        <div>Lebohang Morenammele · Software Engineer · Cape Town</div>
+      </a>
+    </li>
+    <li>
+      <a href="/hiring/jobs/4401661005/applicants?applicationId=222222">
+        <img src="https://media.licdn.com/avatar2.png" alt="">
+        <div>Jonathan Mwarazi · Product Manager · Johannesburg</div>
+      </a>
+    </li>
+    <li>
+      <a href="/hiring/jobs/4401661005/applicants?applicationId=333333">
+        <img src="https://media.licdn.com/avatar3.png" alt="">
+        <div>Andile Nzama</div>
+      </a>
+    </li>
+  </ul>
+
+  <a href="/some-other?applicationId=999999">No image — skip me</a>
+</body>
+</html>
