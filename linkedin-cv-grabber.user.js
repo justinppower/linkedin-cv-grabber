@@ -8,8 +8,8 @@
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
 // @grant        none
 // @run-at       document-idle
-// @updateURL    https://github.com/2cantalks-org/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
-// @downloadURL  https://github.com/2cantalks-org/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
+// @updateURL    https://github.com/justinppower/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
+// @downloadURL  https://github.com/justinppower/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
 // ==/UserScript==
 
 (function() {

@@ -8,7 +8,7 @@ job-poster surface — not for paid Recruiter (which has its own bulk export).
 
 1. Install the [Tampermonkey](https://www.tampermonkey.net/) browser extension.
 2. Open the raw userscript:
-   <https://github.com/2cantalks-org/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js>
+   <https://github.com/justinppower/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js>
 3. Tampermonkey will prompt to install. Click **Install**.
 4. Reload any LinkedIn applicants page — a dark **LinkedIn CV Grabber** panel
    appears in the top-right corner.

@@ -11,7 +11,7 @@ const OUT = resolve(__dirname, 'linkedin-cv-grabber.user.js');
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
 const VERSION = pkg.version;
-const REPO = 'https://github.com/2cantalks-org/linkedin-cv-grabber';
+const REPO = 'https://github.com/justinppower/linkedin-cv-grabber';
 
 const HEADER = `// ==UserScript==
 // @name         LinkedIn CV Grabber (2CanTalks)
