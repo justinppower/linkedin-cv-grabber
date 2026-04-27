@@ -74,6 +74,21 @@ If LinkedIn renames the **Resume** or **Download** strings the script will
 break — those selectors are deliberately concentrated in `SELECTORS` at the
 top of `src/grabber.js`.
 
+### Why this script needs sandbox mode (`@grant unsafeWindow`)
+
+LinkedIn ships a strict-dynamic CSP with per-load nonces. Under
+`@grant none` Tampermonkey runs the userscript in the page's JS context, so
+the `@require https://cdnjs.cloudflare.com/.../jszip.min.js` inclusion is
+subject to that CSP — and silently fails to load. With any non-`none` grant
+(here `GM_setValue` + `GM_getValue` + `unsafeWindow`) Tampermonkey runs the
+script in its own isolated sandbox, where `@require` bypasses the page CSP.
+
+The cost: `window` in the sandbox is *not* the page's `window`. To intercept
+LinkedIn's `window.open(signedPdfUrl)` call from the Download button, the
+script overrides `pageWindow.open` (alias for `unsafeWindow`). Same for
+`history.pushState` and `popstate` dispatch in the filter sweep — those have
+to fire on the page window so React Router actually re-renders.
+
 ## Develop
 
 ```bash

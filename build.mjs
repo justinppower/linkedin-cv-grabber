@@ -21,7 +21,9 @@ const HEADER = `// ==UserScript==
 // @author       2CanTalks
 // @match        https://www.linkedin.com/hiring/*
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
-// @grant        none
+// @grant        unsafeWindow
+// @grant        GM_setValue
+// @grant        GM_getValue
 // @run-at       document-idle
 // @updateURL    ${REPO}/raw/main/linkedin-cv-grabber.user.js
 // @downloadURL  ${REPO}/raw/main/linkedin-cv-grabber.user.js

@@ -1,39 +1,73 @@
 <!--
-  Synthetic fixture for the LinkedIn applicants list.
+  Synthetic fixture matching the LinkedIn applicants list as observed
+  on live linkedin.com on 2026-04-27.
 
-  What's intentionally in here:
-   - 3 valid applicant cards (anchor with applicationId AND <img> child)
-   - 1 page-level "Qualifications" anchor (no applicationId) — must be ignored
-   - 1 decoy anchor with applicationId but NO <img> — must be ignored
-   - One applicant text contains the · separator, one doesn't, one only has a name
+  Reality vs. the original spec:
+   - Cards are <a> tags whose href has applicationId=, jobId=, rating=
+     query params (NOT path params).
+   - Each card wraps a <figure> for the avatar. The <figure> is present
+     even when the applicant has no profile photo — in that case the
+     figure holds an SVG fallback (no <img>). So filtering by <img>
+     drops real photoless applicants.
+   - The page also contains decoy anchors that match
+     a[href*="applicationId="]: a "qualifications" anchor and a
+     "Resume" anchor inside the detail pane. Neither wraps a <figure>.
+
+  This fixture must therefore exercise:
+   - 3 real applicants WITH a photo (img inside figure)
+   - 1 real applicant WITHOUT a photo (svg inside figure, no img)
+   - 1 "qualifications" decoy anchor (no figure)
+   - 1 "Resume" decoy anchor (no figure)
+   - 1 anchor with applicationId in href but no img/figure at all (no figure)
 -->
 <!DOCTYPE html>
 <html>
 <head><title>Applicants</title></head>
 <body>
-  <a href="/jobs/4401661005/qualifications">Qualifications</a>
+  <a href="/hiring/applicants/?applicationId=000000&amp;jobId=4401661005&amp;rating=GOOD_FIT">qualifications</a>
 
   <ul id="applicants">
     <li>
-      <a href="/hiring/jobs/4401661005/applicants?applicationId=111111&amp;rating=GOOD_FIT">
-        <img src="https://media.licdn.com/avatar1.png" alt="">
-        <div>Lebohang Morenammele · Software Engineer · Cape Town</div>
+      <a href="/hiring/applicants/?applicationId=111111&amp;jobId=4401661005&amp;rating=GOOD_FIT">
+        <div>
+          <figure><img src="https://media.licdn.com/avatar1.png" alt=""></figure>
+          <div>Lebohang Morenammele · Software Engineer · Cape Town</div>
+        </div>
       </a>
     </li>
     <li>
-      <a href="/hiring/jobs/4401661005/applicants?applicationId=222222">
-        <img src="https://media.licdn.com/avatar2.png" alt="">
-        <div>Jonathan Mwarazi · Product Manager · Johannesburg</div>
+      <a href="/hiring/applicants/?applicationId=222222&amp;jobId=4401661005&amp;rating=GOOD_FIT">
+        <div>
+          <figure><img src="https://media.licdn.com/avatar2.png" alt=""></figure>
+          <div>Jonathan Mwarazi · Product Manager · Johannesburg</div>
+        </div>
       </a>
     </li>
     <li>
-      <a href="/hiring/jobs/4401661005/applicants?applicationId=333333">
-        <img src="https://media.licdn.com/avatar3.png" alt="">
-        <div>Andile Nzama</div>
+      <a href="/hiring/applicants/?applicationId=333333&amp;jobId=4401661005&amp;rating=GOOD_FIT">
+        <div>
+          <figure><img src="https://media.licdn.com/avatar3.png" alt=""></figure>
+          <div>Andile Nzama</div>
+        </div>
+      </a>
+    </li>
+    <li>
+      <!-- Photoless applicant: figure exists, but contains an SVG silhouette, no img -->
+      <a href="/hiring/applicants/?applicationId=444444&amp;jobId=4401661005&amp;rating=GOOD_FIT">
+        <div>
+          <figure>
+            <svg viewBox="0 0 56 56" aria-hidden="true">
+              <path d="M28 30c..." />
+            </svg>
+          </figure>
+          <div>Senzo N. · Business Development Manager · Johannesburg</div>
+        </div>
       </a>
     </li>
   </ul>
 
-  <a href="/some-other?applicationId=999999">No image — skip me</a>
+  <a href="/hiring/applicants/?applicationId=555555&amp;jobId=4401661005&amp;rating=GOOD_FIT"><span>Resume</span></a>
+
+  <a href="/some-other?applicationId=999999">No figure or img — skip me</a>
 </body>
 </html>

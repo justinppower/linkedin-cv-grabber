@@ -1,12 +1,14 @@
 // ==UserScript==
 // @name         LinkedIn CV Grabber (2CanTalks)
 // @namespace    https://2cantalks.com/
-// @version      1.0.0
+// @version      1.0.1
 // @description  One-click bulk download of every applicant's CV on a LinkedIn job posting, packaged as a single ZIP with applicants.csv.
 // @author       2CanTalks
 // @match        https://www.linkedin.com/hiring/*
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
-// @grant        none
+// @grant        unsafeWindow
+// @grant        GM_setValue
+// @grant        GM_getValue
 // @run-at       document-idle
 // @updateURL    https://github.com/justinppower/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
 // @downloadURL  https://github.com/justinppower/linkedin-cv-grabber/raw/main/linkedin-cv-grabber.user.js
@@ -51,6 +53,18 @@
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+  // LinkedIn ships a strict-dynamic CSP with per-load nonces. To get JSZip
+  // loaded via @require past CSP, the userscript must run in Tampermonkey's
+  // sandbox (any non-`none` @grant). In sandbox mode `window` is the sandbox's
+  // window — distinct from the page's. To intercept the page-side `window.open`
+  // call that the LinkedIn Download button fires, we need `unsafeWindow`, which
+  // Tampermonkey exposes as the page's real window. With `@grant none` (page
+  // context) `unsafeWindow` is undefined — fall back to `window` so the same
+  // code runs in both modes.
+  const pageWindow = (typeof unsafeWindow !== 'undefined')
+    ? unsafeWindow
+    : (typeof window !== 'undefined' ? window : null);
+
   // ============================================================
   // PURE HELPERS — testable, no side effects
   // ============================================================
@@ -63,8 +77,13 @@
 
   function findApplicantAnchors(root) {
     root = root || document;
+    // Real applicant cards wrap a <figure> (avatar slot — present even when the
+    // applicant has no profile photo, in which case figure holds an SVG fallback).
+    // The page-level "qualifications" anchor and the detail-pane "Resume" link
+    // both have applicationId= in their href but no <figure>, so this filter
+    // discriminates cleanly. Filtering by <img> would drop photoless applicants.
     return Array.from(root.querySelectorAll(SELECTORS.applicantAnchor))
-      .filter(a => a.querySelector('img'));
+      .filter(a => a.querySelector('figure'));
   }
 
   function extractApplicantMeta(anchor) {
@@ -249,11 +268,14 @@
       return Object.assign({ appId, status: 'no-download-btn' }, meta);
     }
 
+    // Override on the PAGE window so we capture LinkedIn's call. In sandbox mode
+    // `window.open !== pageWindow.open` — LinkedIn's Download button calls the
+    // page's open, not the sandbox's. Without pageWindow this silently no-ops.
     const url = await new Promise(resolve => {
-      const orig = window.open;
-      const cleanup = () => { window.open = orig; };
+      const orig = pageWindow.open;
+      const cleanup = () => { pageWindow.open = orig; };
       const timer = setTimeout(() => { cleanup(); resolve(null); }, TIMING.downloadInterceptTimeoutMs);
-      window.open = function(u) {
+      pageWindow.open = function(u) {
         clearTimeout(timer);
         cleanup();
         resolve(u);
@@ -285,11 +307,14 @@
   }
 
   async function setFilter(rating) {
-    const url = new URL(window.location.href);
+    // pageWindow throughout: in sandbox mode, pushing on sandbox `history` and
+    // dispatching on sandbox `window` are no-ops as far as LinkedIn's React
+    // Router is concerned — it has listeners only on the page's real window.
+    const url = new URL(pageWindow.location.href);
     if (rating) url.searchParams.set('rating', rating);
     else url.searchParams.delete('rating');
-    history.pushState({}, '', url.toString());
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    pageWindow.history.pushState({}, '', url.toString());
+    pageWindow.dispatchEvent(new PopStateEvent('popstate'));
     await sleep(TIMING.filterRenderWaitMs);
   }
 

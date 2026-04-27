@@ -48,21 +48,30 @@ describe('extractAppId', () => {
 });
 
 describe('findApplicantAnchors', () => {
-  it('returns only anchors with both applicationId AND an image child', () => {
+  it('returns every applicant card — including ones whose figure has no <img> (photoless)', () => {
+    // Live LinkedIn (2026-04-27): cards wrap a <figure> for the avatar slot.
+    // When the applicant has no profile photo, figure holds an SVG silhouette
+    // and there is no <img>. Filtering by <img> drops these real applicants.
     const doc = loadFixture('applicants-list.html');
     const found = findApplicantAnchors(doc);
-    expect(found.length).toBe(3);
+    expect(found.length).toBe(4);
     const ids = found.map(a => extractAppId(a.getAttribute('href')));
-    expect(ids).toEqual(['111111', '222222', '333333']);
+    expect(ids).toEqual(['111111', '222222', '333333', '444444']);
   });
 
-  it('excludes the "qualifications" page-level anchor', () => {
+  it('excludes the "qualifications" page-level decoy anchor (has applicationId, no figure)', () => {
     const doc = loadFixture('applicants-list.html');
     const found = findApplicantAnchors(doc);
-    expect(found.some(a => a.textContent.includes('Qualifications'))).toBe(false);
+    expect(found.some(a => extractAppId(a.getAttribute('href')) === '000000')).toBe(false);
   });
 
-  it('excludes anchors that have applicationId but no image', () => {
+  it('excludes the detail-pane "Resume" decoy anchor (has applicationId, no figure)', () => {
+    const doc = loadFixture('applicants-list.html');
+    const found = findApplicantAnchors(doc);
+    expect(found.some(a => extractAppId(a.getAttribute('href')) === '555555')).toBe(false);
+  });
+
+  it('excludes anchors with applicationId but no figure at all', () => {
     const doc = loadFixture('applicants-list.html');
     const found = findApplicantAnchors(doc);
     expect(found.some(a => extractAppId(a.getAttribute('href')) === '999999')).toBe(false);
